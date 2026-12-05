@@ -1,5 +1,8 @@
-b9618c9 | Mia Rosiana Santoso | 2026-11-27 | revert figur 4x10 — repo kembali ke figur 2x6 yang dilaporkan (alasan: deliverable/ekspor/sesi-8-ulang.md)
-bd87886 | Mia Rosiana Santoso | 2026-11-27 | sesi 8 (ulang): figur 4x10 dari percakapan pengganti — tidak dipakai, di-revert pada b9618c9
+b4d8d08 | Mia Rosiana Santoso | 2026-11-27 | docs(sesi 8): tautan pengganti cKH8zn52Mdc6 + ekspor sesi-8-ulang, kode tetap versi sesi asli
+b9618c9 | Mia Rosiana Santoso | 2026-11-27 | Revert "sesi 8 (ulang): figur real_vs_generated 4x10 - 20 asli terstratifikasi vs 20 sampel DDPM unconditional"
+bd87886 | Mia Rosiana Santoso | 2026-11-27 | sesi 8 (ulang): figur real_vs_generated 4x10 - 20 asli terstratifikasi vs 20 sampel DDPM unconditional
+5825c09 | pakihaaa01 | 2026-11-26 | docs(log): seragamkan label eror sesi #5, tambah Tahap Optimasi sesi #5 dan #7, koreksi klaim tautan sesi #5 di 3.9
+2a6e3c5 | Mia Rosiana Santoso | 2026-11-26 | docs: riwayat commit 37 baris (lampiran A + LAMPIRAN-COMMIT) dan hitungan author
 a3bc39b | Mia Rosiana Santoso | 2026-11-26 | verifikasi: batch N=6 vs N=128 tidak bit-exact, grid reproducible
 1c0c6c0 | Mia Rosiana Santoso | 2026-11-26 | docs(readme): fase 5-7, struktur src dan cara menjalankan modul evaluasi
 ed2ca6d | Mia Rosiana Santoso | 2026-11-26 | docs(laporan): nomori 6 gambar + Daftar Gambar, verifikasi tautan, commit A

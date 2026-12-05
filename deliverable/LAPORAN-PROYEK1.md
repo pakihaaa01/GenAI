@@ -2,7 +2,8 @@
 ## Mini DDPM (Denoising Diffusion Probabilistic Model) dari Nol — Fashion-MNIST
 
 **Mata Kuliah:** CAK4KBB3 — Generative AI
-**Kelompok:** 2 orang
+**Nama Kelompok:** Kelompok 2
+**Jumlah Anggota:** 2 orang
 **Anggota:**
 1. Faqih Abdullah — *Prompt Engineer & LLM Navigator* + *Training Loop & Hyperparameter Tuning*
 2. **Mia Rosiana Santoso** — *Data Pipeline & Preprocessing* + *Lead Documentarian & Error Handler*
@@ -22,6 +23,7 @@
 | 4 | Kurva loss ablasi noise schedule linear vs cosine | §3.4 |
 | 5 | Perbandingan kualitatif data asli vs hasil sampling | §3.5 |
 | 6 | Grid sampel linear vs cosine dengan MMD per baris | §3.6 |
+| 7–18 | Tangkapan layar bukti pengerjaan (repo, commit, log, tautan Gemini, figur, notebook) | Lampiran C |
 
 ---
 
@@ -77,7 +79,7 @@ Panduan asli mengasumsikan 4 anggota; kelompok ini 2 orang, jadi job desk digabu
 | Anggota | Job desk gabungan (panduan) | Yang benar-benar dikerjakan (bukti: operator sesi + author commit) |
 |---|---|---|
 | **A** — Faqih Abdullah | Prompt Engineer & LLM Navigator + Training Loop & Hyperparameter Tuning | Sesi #1–#5: `src/data.py`, `src/diffusion.py`, `src/model.py`, `src/train.py`, `src/sample.py`, `src/plot_loss.py`; menjalankan training 25 epoch (loss akhir 0,04297) dan eksperimen pendukung. Seluruh commit pada keenam file itu atas nama `pakihaaa01`. |
-| **B** — Mia Rosiana Santoso | Data Pipeline & Preprocessing + Lead Documentarian & Error Handler | Sesi #6–#9: `src/evaluate.py` (metrik kuantitatif), `src/ablation.py` (ablasi noise schedule), `src/figures.py` (figur asli vs sampling), `src/figures_ablation.py` (grid linear vs cosine); mengompilasi `LOG-INTERAKSI.md` sesi #1–#9 beserta tautan percakapan, menyusun laporan dan lampiran kode/commit. Seluruh commit pada keempat file itu atas nama Mia Rosiana Santoso. |
+| **B** — Mia Rosiana Santoso | Data Pipeline & Preprocessing + Lead Documentarian & Error Handler | Sesi #6–#10: `src/evaluate.py` (metrik kuantitatif), `src/ablation.py` (ablasi noise schedule), `src/figures.py` (figur asli vs sampling), `src/figures_ablation.py` (grid linear vs cosine), `src/verify_seed_n128.py` (verifikasi determinisme batch); mengompilasi `LOG-INTERAKSI.md` sesi #1–#10 beserta tautan percakapan, menyusun laporan dan lampiran kode/commit. Seluruh commit pada kelima file itu atas nama Mia Rosiana Santoso. |
 
 **Justifikasi penggabungan:** pemandu prompt arsitektur butuh umpan balik cepat dari hasil training, sehingga wajar digabung dengan pemilik training loop. Dokumentasi dan penanganan error bermuara pada log yang sama, dan pekerjaan evaluasi menghasilkan artefak yang harus dijelaskan di laporan — sehingga wajar digabung dengan peran dokumentarian.
 
@@ -204,7 +206,11 @@ Solusi dari Gemini: fungsi `_resolve_data_root(cfg)` yang mengubah path relatif 
 
 #### 2. TAHAP PENANGANAN EROR / DEBUGGING
 
-Tidak ada error pada sesi ini — kode langsung jalan.
+**Pesan Eror dari Notebook:** Tidak ada. Kode `get_dataloader` dan `check_batch` dari Gemini berjalan pada percobaan pertama, tidak ada traceback.
+
+**Prompt Perbaikan ke LLM:** Tidak ada. Karena tidak ada kegagalan, tidak ada prompt perbaikan yang dikirim balik ke Gemini pada sesi ini.
+
+**Analisis & Solusi Kelompok:** Sesi ini lolos tanpa perbaikan karena tiga keputusan yang berpotensi bermasalah di Windows sudah ditanyakan lebih dulu di Tahap 1, bukan ditemukan lewat crash: `num_workers=0`, `drop_last=True`, dan `generator` ber-seed. Hasil `check_batch` (117 batch, shape `(128, 1, 28, 28)`, min `-1.0`, max `1.0`, 10 label unik, `STATUS: LULUS`) dipakai sebagai gerbang sebelum `train.py` ditulis — kalau normalisasi atau `drop_last` salah, kesalahannya ketahuan di sini, bukan setelah 35 menit training.
 
 ---
 
@@ -258,7 +264,11 @@ Std di t=0 hampir sama dengan std x_0 (sinyal utuh) dan std di t=999 tepat 1.0 (
 
 #### 2. TAHAP PENANGANAN EROR / DEBUGGING
 
-Tidak ada error. Kode jalan pada percobaan pertama.
+**Pesan Eror dari Notebook:** Tidak ada. Kelas `DDPM` jalan pada percobaan pertama; `python src/diffusion.py` keluar dengan exit code 0.
+
+**Prompt Perbaikan ke LLM:** Tidak ada. Tidak ada traceback yang perlu dikirim balik ke Gemini.
+
+**Analisis & Solusi Kelompok:** Yang diverifikasi bukan sekadar "tidak crash", tapi perilaku schedule di kedua ujung: std di t=0 sebesar 0,9992 (mendekati std x_0 = 1,0011, artinya sinyal masih utuh) dan std di t=999 tepat 1,0000 (noise murni). Ini membuktikan `alphas_cumprod` dihitung benar sebelum dipakai training, sehingga `q_sample` dan `p_losses` di sesi berikutnya tidak perlu diuji ulang dari nol.
 
 ---
 
@@ -310,7 +320,11 @@ Shape input = shape output, sesuai syarat model prediksi noise.
 
 #### 2. TAHAP PENANGANAN EROR / DEBUGGING
 
-Tidak ada error pada `model.py` itu sendiri. Namun pada integrasi ke `train.py` muncul `ImportError: cannot import name 'UNet'` — akar masalahnya Gemini mengasumsikan nama kelas `UNet` padahal di `model.py` namanya `DDPMUNet`. Error ini dicatat di Sesi #5.
+**Pesan Eror dari Notebook:** Tidak ada error di dalam `model.py` — file dijalankan langsung dan mencetak shape input/output yang sesuai. Kegagalan baru muncul saat integrasi ke `train.py`: `ImportError: cannot import name 'UNet' from 'src.model'`.
+
+**Prompt Perbaikan ke LLM:** Traceback `ImportError` tersebut dikirim ke Gemini bersama konteks `train.py` pada Sesi #5, bukan pada sesi ini. Isi prompt perbaikan dan jawabannya tercatat lengkap di Sesi #5.
+
+**Analisis & Solusi Kelompok:** Akar masalahnya penamaan, bukan arsitektur: Gemini mengasumsikan kelas bernama `UNet` (nama generik di banyak tutorial), sedangkan `src/model.py` memakai `DDPMUNet`. Perbaikannya dilakukan di sisi pemanggil (`train.py` mengimpor `DDPMUNet`), bukan dengan mengganti nama kelas di `model.py`, karena `model.py` sudah diverifikasi dan dipakai bersama rekan tim. Sesi ini juga mencatat satu koreksi angka: jawaban Gemini menyebut `base_ch=48` (1.782.289 parameter), sedangkan konfigurasi yang benar-benar dilatih adalah `unet_base=32` (793.953 parameter).
 
 ---
 
@@ -488,7 +502,10 @@ Bootstrap dipasang di **atas** `data.py`, sebelum import `src.config`. Blok `sys
 #### 3. TAHAP OPTIMASI (Keputusan Hyperparameter)
 
 Bagian ini merangkum keputusan optimasi yang diambil pada sesi yang sama, terpisah
-dari bagian debugging karena bukan merupakan perbaikan eror.
+dari bagian debugging karena bukan merupakan perbaikan eror. Dalam istilah panduan,
+bagian ini adalah penyelarasan (*fine-tuning*) model melalui pemilihan learning rate,
+batch size, dan kapasitas arsitektur — tuning dilakukan atas bukti benchmark pada mesin
+ini, bukan dengan menebak.
 
 | Keputusan | Nilai akhir | Alasan |
 |---|---|---|
@@ -625,6 +642,8 @@ Exit code 0. Waktu jalan ±53 menit di CPU (1.000 timestep × batch 128, ±2,7�
 
 ##### Kegagalan #1 — `FileNotFoundError: checkpoints/ddpm_best.pt`
 
+**Pesan Eror dari Notebook:**
+
 ```
 Traceback (most recent call last):
   File "C:\Users\rosiana\Documents\GenAI\src\evaluate.py", line 252, in <module>
@@ -642,6 +661,8 @@ Traceback (most recent call last):
 FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\rosiana\\Documents\\GenAI\\checkpoints\\ddpm_best.pt'
 ```
 
+**Prompt Perbaikan ke LLM:** Tidak ada. Kegagalan ini tidak dikirim ke Gemini karena bukan kesalahan kode — yang kurang adalah berkas prasyarat, bukan logika program.
+
 **Analisis & Solusi Kelompok:**
 Ini bukan error kode dan **tidak dikirim ke Gemini** — `checkpoints/` memang hanya berisi `.gitkeep` saat itu, jadi prasyarat belum terpenuhi. Kode yang sama, tanpa satu baris pun diubah, langsung jalan begitu file checkpoint dari Faqih dipasang. Mencatatnya sebagai "error Gemini" akan menyesatkan; mencetak angka evaluasi tanpa checkpoint akan mengarang.
 
@@ -651,7 +672,11 @@ Satu detail teknis saat memulihkan file: checkpoint yang diterima berbentuk zip 
 
 ##### Error kode pada sesi ini: tidak ada
 
-Kode dari Gemini jalan apa adanya pada percobaan pertama setelah prasyarat lengkap — `load_state_dict(strict=True)` lolos, seluruh bobot finite, dan `evaluate()` selesai tanpa traceback.
+**Pesan Eror dari Notebook:** Tidak ada error kode. Satu-satunya kegagalan (`FileNotFoundError` di atas) hilang setelah checkpoint tersedia; run berikutnya keluar dengan exit code 0.
+
+**Prompt Perbaikan ke LLM:** Tidak ada. Tidak ada traceback kode yang perlu dikirim ke Gemini.
+
+**Analisis & Solusi Kelompok:** `load_state_dict(strict=True)` lolos tanpa satu pun kunci yang tidak cocok, seluruh 130 tensor bobot finite (tidak ada NaN/Inf), dan `evaluate()` selesai — artinya kode Gemini konsisten dengan checkpoint yang benar-benar dilatih di Sesi #5 (epoch 24, loss 0,04297, 793.953 parameter).
 
 #### 3. INTERPRETASI ANGKA
 
@@ -820,11 +845,19 @@ Exit code 0. Total ±58 menit. `logs/ablation/linear_history.json` dan `logs/abl
 
 ##### Error kode pada sesi ini: tidak ada
 
-Kode dari Gemini jalan apa adanya pada percobaan pertama — tidak ada traceback dari `CosineDDPM`, `run_variant`, `plot_ablation`, maupun `main`. Signature yang ditebak di jawaban (`get_dataloader(cfg, train=True)` mengembalikan `(x0, y)`, `p_losses(model, x0, t)`, `DDPMUNet(in_channels, base_ch, time_emb_dim)`) cocok dengan isi repo, jadi tidak ada perbaikan import/argumen yang perlu dikirim balik ke Gemini.
+**Pesan Eror dari Notebook:** Tidak ada traceback dari `CosineDDPM`, `run_variant`, `plot_ablation`, maupun `main`.
+
+**Prompt Perbaikan ke LLM:** Tidak ada. Tidak ada kegagalan kode yang perlu dikirim balik ke Gemini pada sesi ini.
+
+**Analisis & Solusi Kelompok:** Kode Gemini jalan apa adanya pada percobaan pertama Signature yang ditebak di jawaban (`get_dataloader(cfg, train=True)` mengembalikan `(x0, y)`, `p_losses(model, x0, t)`, `DDPMUNet(in_channels, base_ch, time_emb_dim)`) cocok dengan isi repo, jadi tidak ada perbaikan import/argumen yang perlu dikirim balik ke Gemini.
 
 ##### Hentikan run pertama (bukan error kode)
 
-Run pertama memakai 3 epoch sesuai prompt. Hasil nyata epoch pertama:
+**Pesan Eror dari Notebook:** Tidak ada pesan eror. Proses dihentikan manual oleh operator, bukan crash — `tee` tetap melaporkan exit code 0 karena pipa, bukan karena skrip selesai.
+
+**Prompt Perbaikan ke LLM:** Tidak ada. Penghentian ini keputusan anggaran waktu, bukan bug, sehingga tidak dikonsultasikan ke Gemini.
+
+**Analisis & Solusi Kelompok:** Run pertama memakai 3 epoch sesuai prompt. Hasil nyata epoch pertama:
 
 ```
 [Ablation] Menjalankan varian 'linear' (linear)...
@@ -1036,15 +1069,27 @@ Label baris atas run kedua: T-shirt/top, Trouser, Coat, Sandal, Bag, Ankle boot 
 
 ##### Error kode pada sesi ini: tidak ada
 
-Kode dari Gemini jalan apa adanya pada percobaan pertama: `load_checkpoint_and_models`, `get_dataset(cfg, train=False)`, `generate_with_fixed_noise(fixed_seed=1234)`, dan `build_comparison_grid` semuanya cocok dengan signature repo. Tidak ada traceback, tidak ada perbaikan import/argumen yang dikirim balik ke Gemini.
+**Pesan Eror dari Notebook:** Tidak ada traceback. `load_checkpoint_and_models`, `get_dataset(cfg, train=False)`, `generate_with_fixed_noise(fixed_seed=1234)`, dan `build_comparison_grid` semuanya cocok dengan signature repo.
+
+**Prompt Perbaikan ke LLM:** Tidak ada. Tidak ada kegagalan kode yang dikirim balik ke Gemini pada sesi ini.
+
+**Analisis & Solusi Kelompok:** Kode Gemini jalan apa adanya pada percobaan pertama
 
 ##### Kendala render Gemini (bukan error kode)
 
-Jawaban Gemini macet dua kali di tengah streaming; setelah `ctrl+r` tab sempat render kosong. RAM saat kejadian 761 MB sisa dari 6.024 MB dengan chrome ±1,29 GB, jadi tab YouTube ditutup untuk membebaskan memori lalu tab Gemini di-reload. Setelah reload jawaban muncul utuh. Teks jawaban diambil dengan `ctrl+a` → `ctrl+c` (16.997 byte) lalu disimpan sebagai berkas teks; kode `src/figures.py` di repo disusun dari teks itu, bukan diketik ulang dari ingatan.
+**Pesan Eror dari Notebook:** Tidak ada pesan eror dari kode. Yang macet adalah antarmuka Gemini, bukan skrip yang dijalankan.
+
+**Prompt Perbaikan ke LLM:** Tidak ada. Kendala ini diselesaikan di sisi peramban, bukan dengan bertanya ke Gemini.
+
+**Analisis & Solusi Kelompok:** Jawaban Gemini macet dua kali di tengah streaming; setelah `ctrl+r` tab sempat render kosong. RAM saat kejadian 761 MB sisa dari 6.024 MB dengan chrome ±1,29 GB, jadi tab YouTube ditutup untuk membebaskan memori lalu tab Gemini di-reload. Setelah reload jawaban muncul utuh. Teks jawaban diambil dengan `ctrl+a` → `ctrl+c` (16.997 byte) lalu disimpan sebagai berkas teks; kode `src/figures.py` di repo disusun dari teks itu, bukan diketik ulang dari ingatan.
 
 ##### Koreksi stratifikasi kelas
 
-Dijelaskan di bagian 1: run pertama menghasilkan label duplikat, caption Gemini jadi tidak akurat, dan pemilihan sampel diperbaiki sebelum run kedua. Ini kesalahan logika pemilihan sampel, bukan crash — exit code kedua run sama-sama 0.
+**Pesan Eror dari Notebook:** Tidak ada. Kedua run keluar dengan exit code 0 — masalahnya pada isi hasil, bukan pada kegagalan program.
+
+**Prompt Perbaikan ke LLM:** Tidak ada. Kesalahan pemilihan sampel dikenali dan diperbaiki oleh operator, bukan lewat konsultasi ulang ke Gemini.
+
+**Analisis & Solusi Kelompok:** Dijelaskan di bagian 1: run pertama menghasilkan label duplikat, caption Gemini jadi tidak akurat, dan pemilihan sampel diperbaiki sebelum run kedua. Ini kesalahan logika pemilihan sampel, bukan crash — exit code kedua run sama-sama 0.
 
 #### 3. INTERPRETASI ANGKA
 
@@ -1067,14 +1112,16 @@ Satu hal yang tidak bisa diklaim dari figur ini: kualitas baris bawah. Sampel ta
 
 ### Sesi #9 — 26/11/2026
 
-- **Target modul:** `src/figures_ablation.py` (baru)
+- **Target Modul:** `src/figures_ablation.py` (baru)
 - **Operator:** Mia Rosiana Santoso
-- **Tautan sesi chat:** https://share.gemini.google/gKj1cVhSwtWU — diperiksa 26/11/2026, terbuka tanpa login dan isi percakapan tampil utuh (judul "Pembuatan Skrip Visualisasi DDPM")
+- **Tautan Sesi Chat:** https://share.gemini.google/gKj1cVhSwtWU — diperiksa 26/11/2026, terbuka tanpa login dan isi percakapan tampil utuh (judul "Pembuatan Skrip Visualisasi DDPM")
 - **Model LLM:** Gemini
 
-**Alasan sesi ini dibuka:** `report/figures/` sudah punya `ablation_noise_schedule.png` (kurva loss dua schedule, sesi #7) tetapi belum ada figur yang menampilkan *sampel* kedua schedule berdampingan. Tanpa figur itu, pembaca hanya bisa percaya angka MMD/W1 dan tidak bisa menilai sendiri bagaimana perbedaan schedule terlihat di gambar.
+#### 1. TAHAP INISIASI (Meminta Kode Awal)
 
-**Prompt #1 (verbatim):**
+**Alasan Khusus:** `report/figures/` sudah punya `ablation_noise_schedule.png` (kurva loss dua schedule, sesi #7) tetapi belum ada figur yang menampilkan *sampel* kedua schedule berdampingan. Tanpa figur itu, pembaca hanya bisa percaya angka MMD/W1 dan tidak bisa menilai sendiri bagaimana perbedaan schedule terlihat di gambar.
+
+**Prompt Kelompok (verbatim):**
 
 > halo, aku lagi ngerjain proyek mata kuliah CAK4KBB3 (topik generative model) dan bagianku bikin figur buat laporan. kodenya python + pytorch dan jalan di laptop CPU doang, jadi harus ringan.
 >
@@ -1084,7 +1131,7 @@ Satu hal yang tidak bisa diklaim dari figur ini: kualitas baris bawah. Sampel ta
 >
 > sebelum kasih kodenya, jelasin dulu singkat: (1) kenapa perbandingan visual kayak gini masih perlu walaupun udah ada MMD dan W1, (2) jebakan apa yang harus aku hati-hatiin waktu sampling dua model beda buat dibandingin, misal soal seed, normalisasi, atau jumlah step. kasih kodenya lengkap setelah itu.
 
-**Prompt #2 (verbatim, dikirim sebelum kode pertama dijalankan):**
+**Prompt Kelompok #2 (verbatim, dikirim sebelum kode pertama dijalankan):**
 
 > oke kodenya masuk akal, tapi ada satu hal yang kelewat.
 >
@@ -1096,7 +1143,11 @@ Satu hal yang tidak bisa diklaim dari figur ini: kualitas baris bawah. Sampel ta
 
 Koreksi ini perlu karena `src/diffusion.py` (milik rekan tim, sudah diverifikasi) tidak boleh diubah — perbaikan harus di sisi skrip baru.
 
-**Output model:** `src/figures_ablation.py` (±280 baris): bootstrap `PROJECT_ROOT`, `_find_checkpoint_file()`, `_run_deterministic_sampling()`, `_sample_linear_checkpoint()`, `_sample_cosine_checkpoint()`, `_render_grid()`, `main()`; `matplotlib.use("Agg")`, `NUM_SAMPLES = 6`, `FIXED_SEED = 1234`.
+**Output Model:** `src/figures_ablation.py` (±280 baris): bootstrap `PROJECT_ROOT`, `_find_checkpoint_file()`, `_run_deterministic_sampling()`, `_sample_linear_checkpoint()`, `_sample_cosine_checkpoint()`, `_render_grid()`, `main()`; `matplotlib.use("Agg")`, `NUM_SAMPLES = 6`, `FIXED_SEED = 1234`.
+
+#### 2. TAHAP PENANGANAN EROR / DEBUGGING
+
+**Pesan Eror dari Notebook:**
 
 **Error #1 — `TypeError` pada `generate_with_fixed_noise`.** Kode revisi dijalankan apa adanya di lingkungan `.venv` (Python 3.13, `torch 2.15.0+cpu`, `torchvision 0.29.2+cpu`, `matplotlib 3.11.2`). Traceback utuh dari konsol:
 
@@ -1115,7 +1166,7 @@ Traceback (most recent call last):
 TypeError: generate_with_fixed_noise() got an unexpected keyword argument 'cfg'
 ```
 
-**Prompt #3 (verbatim, 918 byte):**
+**Prompt Perbaikan ke LLM (verbatim, 918 byte):**
 
 > traceback-nya muncul pas aku jalanin skripnya:
 >
@@ -1127,7 +1178,9 @@ TypeError: generate_with_fixed_noise() got an unexpected keyword argument 'cfg'
 >
 > tolong sesuaikan skripnya ke signature yang beneran ada di repo, dan tolong buang fallback try/except TypeError-nya, biar kalau ada yang salah langsung kelihatan errornya, bukan ketutup. img_size sama channels tinggal ambil dari cfg.image_size dan cfg.channels. DDPMUNet di src/model.py juga cuma butuh in_channels, base_ch, time_emb_dim.
 
-**Sumber perbaikan: Gemini.** Catatan: yang dikirim ke Gemini hanya baris error di atas, bukan traceback berbaris-baris — traceback lengkap tercatat di sini dari konsol lokal.
+**Analisis & Solusi Kelompok:** Sumber perbaikan: Gemini — pemanggilan disesuaikan ke signature repo, fallback `try/except TypeError` dibuang supaya error berikutnya tidak tertutup. Catatan: yang dikirim ke Gemini hanya baris error di atas, bukan traceback berbaris-baris — traceback lengkap tercatat di sini dari konsol lokal.
+
+**Pesan Eror dari Notebook:**
 
 **Error #2 — `KeyError: 'cfg'`.** Baris linear selesai (±7 menit sampling CPU), lalu gagal saat masuk cosine:
 
@@ -1149,7 +1202,7 @@ KeyError: 'cfg'
 
 Isi checkpoint diperiksa langsung dengan `torch.load`: kuncinya hanya `['epoch', 'variant', 'beta_schedule', 'model_state_dict', 'optimizer_state_dict', 'loss']` — checkpoint ablation **tidak** menyimpan `config`, berbeda dari `checkpoints/ddpm_best.pt`.
 
-**Prompt #4 (verbatim):**
+**Prompt Perbaikan ke LLM (verbatim):**
 
 > masih error, sekarang di bagian cosine:
 >
@@ -1164,9 +1217,9 @@ Isi checkpoint diperiksa langsung dengan `torch.load`: kuncinya hanya `['epoch',
 >
 > catatan: baris linear sudah jalan sampai selesai (sampling 6 gambar 1000 langkah di CPU sekitar 7 menit), yang gagal baru pas masuk cosine.
 
-**Sumber perbaikan: Gemini** — metadata dibaca dari `logs/ablation/cosine_history.json` dengan fallback `Config()`, lalu dipetakan ke `DDPMUNet(in_channels=channels, base_ch=unet_base, time_emb_dim=time_embed_dim)` dan `CosineDDPM(timesteps=timesteps, s=0.008, clip_denoised=True)`.
+**Analisis & Solusi Kelompok:** Sumber perbaikan: Gemini — metadata dibaca dari `logs/ablation/cosine_history.json` dengan fallback `Config()`, lalu dipetakan ke `DDPMUNet(in_channels=channels, base_ch=unet_base, time_emb_dim=time_embed_dim)` dan `CosineDDPM(timesteps=timesteps, s=0.008, clip_denoised=True)`.
 
-**Hasil uji (run terakhir, kode Gemini apa adanya):**
+**Hasil Uji (run terakhir, kode Gemini apa adanya):**
 
 ```
 === Ringkasan Waktu Eksekusi (src/figures_ablation.py) ===
@@ -1181,6 +1234,52 @@ Output PNG        : C:\Users\rosiana\Documents\GenAI\report\figures\ablation_sch
 ```
 
 Exit code 0, `ablation_schedule_grid.png` 54.752 byte. Pemeriksaan visual: grid 2×6, label baris `Linear | MMD: 0.18872` dan `Cosine | MMD: 0.25580`, kedua baris berisi siluet pakaian yang bisa dikenali (bukan noise) dengan tepi lembek — konsisten dengan training 2 epoch.
+
+### Sesi #10 — 26/11/2026
+
+- **Target Modul:** `src/verify_seed_n128.py` (baru, skrip verifikasi)
+- **Operator:** Mia Rosiana Santoso
+- **Tautan Sesi Chat:** Tidak ada — sesi ini tidak memakai percakapan LLM baru.
+- **Model LLM:** Tidak ada (verifikasi dijalankan operator tanpa konsultasi)
+
+#### 1. TAHAP INISIASI (Meminta Kode Awal)
+
+**Prompt Kelompok:** Tidak berlaku. Tidak ada prompt yang dikirim ke LLM pada sesi ini, sehingga tidak ada prompt yang bisa dicantumkan verbatim.
+
+**Alasan Khusus:** Sesi ini lahir dari satu klaim Gemini di Sesi #8 yang tidak bisa dibuktikan dengan data yang tersedia. Jawaban Gemini di Sesi #8 menyatakan bahwa enam sampel pertama dengan `fixed_seed=1234` identik pixel-for-pixel dengan enam sampel pertama batch N=128 karena `DDPMUNet` memakai `GroupNorm`. Klaim itu dicatat di Sesi #8 dengan penanda tegas bahwa kesamaannya **belum diverifikasi**, sebab membuktikannya butuh sampling N=128 (±53 menit) dan tensor hasil Sesi #6 tidak disimpan.
+
+Klaim yang menggantung tidak boleh dibiarkan berdiri di laporan. Karena itu operator menulis skrip verifikasi terpisah, `src/verify_seed_n128.py`, yang menguji dua hal: apakah grid `ablation_schedule_grid.png` reproducible bit-exact bila sampling N=6 diulang dan grid dirender ulang, dan apakah enam sampel pertama dengan N=6 benar-benar sama dengan enam sampel pertama dengan N=128 pada seed yang sama.
+
+Skrip ini tidak ditulis lewat percakapan LLM, dan itu dicatat terbuka di sini alih-alih dikarang seolah-olah ada sesi Gemini. Seluruh isinya disusun operator dari API yang sudah ada di repo (`_sample_linear_checkpoint`, `_sample_cosine_checkpoint`, `build_ablation_grid` di `src/figures_ablation.py`), tanpa library baru dan tanpa mengubah satu baris pun di `src/` yang sudah diverifikasi.
+
+**Output Model:** `src/verify_seed_n128.py`, 123 baris. Isi: bootstrap `PROJECT_ROOT`, muat konstanta dari `src/figures_ablation.py` (`FIXED_SEED`, `LINEAR_CKPT_DIR`, `OUTPUT_PATH`), sampling linear dengan `num_samples=6` lalu `num_samples=128`, bandingkan enam sampel pertama (selisih float maksimum, rata-rata, jumlah piksel 8-bit berbeda), render ulang grid ke PNG sementara lalu bandingkan `sha256` dengan berkas asli, dan tulis ringkasan ke `report/verify_seed_n128.json`.
+
+**Hasil Uji:**
+
+```
+=== Verifikasi determinisme sampling (src/verify_seed_n128.py) ===
+Sampling N=6       : 74.41 s
+Sampling N=128     : 1345.56 s
+float_equal        : False
+max_abs_diff       : 0.9925422668457031
+mean_abs_diff      : 0.23754508793354034
+n_pixels_8bit_diff : 4662 / 4704
+Grid reproducible  : True (sha256 identik)
+```
+
+Exit code 0. Dua temuan: grid reproducible bit-exact (`sha256 e009d1b1…2ccec`, 820×2160 piksel, 0 piksel berbeda), tetapi enam sampel pertama dengan N=6 tidak identik dengan N=128 — 4.662 dari 4.704 piksel (99,1%) berbeda setelah kuantisasi 8-bit.
+
+#### 2. TAHAP PENANGANAN EROR / DEBUGGING
+
+**Pesan Eror dari Notebook:** Tidak ada. Skrip berjalan pada percobaan pertama tanpa traceback; exit code 0.
+
+**Prompt Perbaikan ke LLM:** Tidak ada. Tidak ada kegagalan yang perlu dikonsultasikan, dan sesi ini memang tidak memakai LLM.
+
+**Analisis & Solusi Kelompok:** Penyebab perbedaan bukan noise awal. `torch.randn(128, 1, 28, 28)` dan `torch.randn(6, 1, 28, 28)` dengan seed sama menghasilkan enam blok pertama yang identik persis — diperiksa langsung dengan membandingkan tensor. Penyebabnya forward pass U-Net yang tidak bit-exact antar-ukuran batch: satu forward dengan batch 128 versus 6 pada input identik berselisih hingga 1,31e-06 (rata-rata 9,08e-08), pola khas perbedaan blocking kernel CPU. Selisih sekecil itu teramplifikasi oleh 1000 langkah reverse diffusion yang autoregresif sampai gambar akhirnya berbeda jauh.
+
+Konsekuensinya ditulis di §3.6: angka MMD/W1 Sesi #7 (dihitung pada batch besar) dan enam gambar di figur tidak boleh diperlakukan sebagai objek yang sama. Figur tetap sah sebagai ilustrasi kualitatif dengan seed tetap; yang tidak boleh diklaim adalah bahwa gambar di figur itu adalah sampel yang sama dengan yang dinilai metrik. Klaim Gemini di Sesi #8 dengan demikian dicabut, bukan dibiarkan berdiri.
+
+---
 
 ### Ringkasan Pola Interaksi
 
@@ -1418,6 +1517,7 @@ Status seluruh tautan:
 | #7 | `mvsNfSQKek01` | Ablasi Noise Schedule Mini DDPM | 25/11/2026 22.04 | aktif, 22.655 karakter |
 | #8 | `cKH8zn52Mdc6` | Pembuatan Figur Perbandingan DDPM (permintaan ulang; tautan asli `NhHSVgoMabeC` mati) | 27/11/2026 00.19 | aktif, 21.953 karakter |
 | #9 | `gKj1cVhSwtWU` | Pembuatan Skrip Visualisasi DDPM | 26/11/2026 20.45 | aktif, 41.990 karakter |
+| #10 | — | Tidak ada percakapan LLM (verifikasi dijalankan operator) | — | tidak berlaku |
 
 Alamat lengkap setiap tautan berbentuk `https://share.gemini.google/<token>` dan
 tercantum verbatim di kepala entri Bab 2 yang bersangkutan.
@@ -1428,19 +1528,38 @@ percakapan baru setiap kali traceback dikirim balik. Isi tiap percakapan telah
 dicocokkan dengan prompt yang dikutip di Bab 2 dan cocok seluruhnya, sehingga tidak
 ada tautan yang tertukar antar sesi.
 
-Sesi #8 menjadi satu-satunya tautan yang tidak lagi dapat dibuka. Untuk sesi itu,
-percakapan diekspor ke `deliverable/ekspor/sesi-8.md` (19.921 byte) dan dijadikan bukti
-utama, sesuai pilihan bukti yang diterima Panduan §1. Percakapan sesi #6 dan #7 juga
-diekspor ke Markdown (`sesi-6.md` 20.072 byte, `sesi-7.md` 24.848 byte) sebagai
-pelengkap, bukan pengganti tautan. Sesi #9 tidak diekspor karena tautannya masih aktif
-dan memuat seluruh percakapan. Sesi #1–#5 tidak diekspor karena seluruh tautannya
-aktif.
+Tautan asli Sesi #8 (`NhHSVgoMabeC`) sempat mati dan dilaporkan apa adanya. Percakapan
+diekspor ke `deliverable/ekspor/sesi-8.md` (19.921 byte) sebelum tautan itu berhenti
+berfungsi, sehingga bukti sesi tersebut tetap utuh sesuai pilihan bukti yang diterima
+Panduan §1. Setelah itu dibuat percakapan ulang dengan prompt yang sama, dan tautannya
+(`cKH8zn52Mdc6`, 21.953 karakter) aktif sampai pemeriksaan terakhir. Percakapan ulang
+itu **tidak** dipakai sebagai sumber kode: jawabannya berbeda pada beberapa detail API,
+sehingga kode di repo tetap berasal dari percakapan asli yang diekspor di `sesi-8.md`.
+Transkrip percakapan ulang disimpan di `sesi-8-ulang.md` (24.632 byte) agar
+perbedaannya bisa diperiksa, bukan disembunyikan.
+
+Percakapan sesi #6 dan #7 juga diekspor ke Markdown (`sesi-6.md` 20.072 byte,
+`sesi-7.md` 24.848 byte) sebagai pelengkap, bukan pengganti tautan. Sesi #9 tidak
+diekspor karena tautannya masih aktif dan memuat seluruh percakapan. Sesi #1–#5 tidak
+diekspor karena seluruh tautannya aktif.
+
+Sesi #10 tidak memiliki tautan karena memang tidak memakai percakapan LLM. Skrip
+`src/verify_seed_n128.py` ditulis operator untuk menguji klaim determinisme yang
+disampaikan Gemini di Sesi #8. Entri itu tetap dicantumkan di Bab 2 supaya setiap
+berkas di Lampiran B punya jejak asal-usul yang jelas, termasuk ketika asal-usulnya
+adalah "tanpa LLM" — keadaan yang dicatat terbuka, bukan dikarang seolah-olah ada sesi
+Gemini.
 
 ## LAMPIRAN A — RIWAYAT COMMIT (BUKTI KOLABORASI)
 
-Hasil `git log --pretty=format:"%h | %an | %ad | %s" --date=short`:
+Hasil `git log --pretty=format:"%h | %an | %ad | %s" --date=short` pada commit terakhir `b4d8d08` (total 42 commit; 23 oleh Mia Rosiana Santoso, 19 oleh pakihaaa01):
 
 ```
+b4d8d08 | Mia Rosiana Santoso | 2026-11-27 | docs(sesi 8): tautan pengganti cKH8zn52Mdc6 + ekspor sesi-8-ulang, kode tetap versi sesi asli
+b9618c9 | Mia Rosiana Santoso | 2026-11-27 | Revert "sesi 8 (ulang): figur real_vs_generated 4x10 - 20 asli terstratifikasi vs 20 sampel DDPM unconditional"
+bd87886 | Mia Rosiana Santoso | 2026-11-27 | sesi 8 (ulang): figur real_vs_generated 4x10 - 20 asli terstratifikasi vs 20 sampel DDPM unconditional
+5825c09 | pakihaaa01 | 2026-11-26 | docs(log): seragamkan label eror sesi #5, tambah Tahap Optimasi sesi #5 dan #7, koreksi klaim tautan sesi #5 di 3.9
+2a6e3c5 | Mia Rosiana Santoso | 2026-11-26 | docs: riwayat commit 37 baris (lampiran A + LAMPIRAN-COMMIT) dan hitungan author
 a3bc39b | Mia Rosiana Santoso | 2026-11-26 | verifikasi: batch N=6 vs N=128 tidak bit-exact, grid reproducible
 1c0c6c0 | Mia Rosiana Santoso | 2026-11-26 | docs(readme): fase 5-7, struktur src dan cara menjalankan modul evaluasi
 ed2ca6d | Mia Rosiana Santoso | 2026-11-26 | docs(laporan): nomori 6 gambar + Daftar Gambar, verifikasi tautan, commit A
@@ -3710,3 +3829,96 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 ```
+
+---
+
+## LAMPIRAN C — BUKTI SCREENSHOT PENGERJAAN
+
+Seluruh tangkapan layar di bawah diambil langsung dari peramban pada 27/11/2026, bukan
+rekonstruksi. Halaman GitHub dibuka tanpa sesi login agar tampilan yang terlihat sama
+dengan yang akan dilihat penilai; halaman tautan Gemini juga dibuka tanpa login untuk
+membuktikan percakapan benar-benar dapat diakses publik.
+
+### C.1 Repositori publik dan riwayat commit
+
+![Repositori GitHub pakihaaa01/GenAI, branch main](bukti/03-files-root.png)
+
+*Gambar C.1 — Halaman utama repositori. Terlihat berkas `LOG-INTERAKSI.md`,
+`LAMPIRAN-COMMIT.md`, `LAMPIRAN-KODE.md`, `README.md`, folder `src/`, `deliverable/`,
+`report/`, `colab/`. Repo berstatus publik sehingga dapat dibuka tanpa akun.*
+
+![Riwayat commit branch main](bukti/02-commits.png)
+
+*Gambar C.2 — Halaman riwayat commit branch `main`. Tiap baris memuat judul commit,
+nama penulis, dan hash pendek. Penulis bergantian antara `pakihaaa01` (Faqih Abdullah)
+dan `miarosananaa` (Mia Rosiana Santoso), yang menjadi bukti pembagian kerja nyata
+dan bukan commit tunggal atas nama satu orang.*
+
+### C.2 Struktur kode sumber
+
+![Isi folder src](bukti/04-src.png)
+
+*Gambar C.3 — Folder `src/`. Tiga belas berkas Python: `__init__.py`, `config.py`,
+`data.py`, `model.py`, `diffusion.py`, `train.py`, `sample.py`, `evaluate.py`,
+`ablation.py`, `figures.py`, `figures_ablation.py`, `plot_loss.py`, dan
+`verify_seed_n128.py`. Tidak ada satu pun modul yang diimpor dari pustaka diffusion
+siap pakai.*
+
+### C.3 Log interaksi dan laporan
+
+![Kepala LOG-INTERAKSI.md](bukti/05-log-top.png)
+
+*Gambar C.4 — Kepala `LOG-INTERAKSI.md` yang dirender GitHub. Terlihat judul
+"LOG INTERAKSI LLM — KELOMPOK 2", daftar anggota beserta peran, aturan pengisian, dan
+daftar isi sepuluh sesi. Setiap entri memuat tanggal, target modul, operator, dan
+tautan percakapan.*
+
+![Kepala laporan](bukti/06-laporan-top.png)
+
+*Gambar C.5 — Kepala `deliverable/LAPORAN-PROYEK1.md`. Memuat identitas kelompok,
+daftar gambar, dan awal Bab 1.*
+
+### C.4 Bukti percakapan LLM (tautan publik)
+
+![Percakapan Gemini Sesi #1–#3](bukti/07-gemini-sesi1-3.png)
+
+*Gambar C.6 — Tautan `share.gemini.google/dlPvjwM0Z1KQ` dibuka tanpa login. Terlihat
+judul "Tes Koneksi", waktu publikasi 23 November 2026 pukul 21.47, prompt pertama
+kelompok ("tes koneksi, balas satu kata: siap"), dan jawaban Gemini yang memuat kode
+`get_dataset(cfg, train=True)` beserta penjelasan normalisasi ke rentang [−1, 1].*
+
+![Percakapan Gemini Sesi #5](bukti/08-gemini-sesi5.png)
+
+*Gambar C.7 — Tautan `share.gemini.google/EnVN44jYNafs` (Sesi #5, permintaan kode awal
+training loop dan sampling). Terbuka tanpa login.*
+
+![Percakapan Gemini Sesi #9](bukti/09-gemini-sesi9.png)
+
+*Gambar C.8 — Tautan `share.gemini.google/gKj1cVhSwtWU` (Sesi #9, pembuatan skrip
+visualisasi ablasi). Terbuka tanpa login.*
+
+### C.5 Luaran model dan figur
+
+![Folder report/figures](bukti/10-figures-dir.png)
+
+*Gambar C.9 — Folder `report/figures/` di GitHub. Tujuh berkas PNG: kurva loss,
+progres sampling epoch 1–25, panel evaluasi, kurva ablasi, perbandingan data asli vs
+hasil sampling, dan grid perbandingan schedule.*
+
+### C.6 Notebook dan lampiran
+
+![Notebook Colab](bukti/11-colab-notebook.png)
+
+*Gambar C.10 — `colab/jalankan_di_colab.ipynb` dirender GitHub. Notebook ini yang
+dipakai untuk menjalankan training pada GPU T4 Colab.*
+
+![LAMPIRAN-COMMIT.md](bukti/12-lampiran-commit.png)
+
+*Gambar C.11 — `LAMPIRAN-COMMIT.md`, ekspor riwayat commit lengkap.*
+
+![Lampiran A pada laporan](bukti/13-lampiran-a.png)
+
+*Gambar C.12 — Lampiran A di dalam laporan, memuat riwayat commit yang sama sehingga
+bukti kolaborasi tersedia di dua tempat: berkas terpisah dan lampiran laporan.*
+
+---

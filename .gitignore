@@ -25,3 +25,6 @@ Thumbs.db
 .vscode/
 .idea/
 PANDUAN-FASE1.md
+
+# Render HTML perantara untuk pembuatan PDF
+deliverable/_laporan_render.html

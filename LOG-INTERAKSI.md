@@ -1,8 +1,10 @@
-# LOG INTERAKSI LLM — MINI DDPM FASHION-MNIST
+# LOG INTERAKSI LLM — KELOMPOK 2 — MINI DDPM FASHION-MNIST
 
 > **Aturan pengisian:** satu sesi dengan LLM = satu entri. Diisi langsung setelah sesi selesai.
 > Setiap entri wajib punya tautan sesi chat yang masih aktif.
 > Jangan menulis ulang di akhir proyek — kronologi asli yang dinilai.
+
+**Nama Kelompok:** Kelompok 2 (CAK4KBB3 — Generative AI)
 
 **Anggota:**
 - Faqih Abdullah — Prompt Engineer & LLM Navigator + Training Loop & Hyperparameter Tuning
@@ -24,6 +26,7 @@
 | 7 | 25/11/2026 | `src/ablation.py` — ablasi noise schedule | Mia | ✅ LULUS (epoch 3→2) |
 | 8 | 26/11/2026 | `src/figures.py` — figur asli vs sampling | Mia | ✅ LULUS (koreksi stratifikasi) |
 | 9 | 26/11/2026 | `src/figures_ablation.py` — grid linear vs cosine | Mia | ✅ LULUS (2 error) |
+| 10 | 26/11/2026 | `src/verify_seed_n128.py` — verifikasi determinisme batch | Mia | ✅ LULUS (tanpa sesi LLM) |
 
 ---
 
@@ -1119,6 +1122,55 @@ Catatan kejujuran: baris linear di figur ini adalah sampling ulang dengan `fixed
 
 ---
 
+## Sesi #10 — 26/11/2026
+
+- **Target Modul:** `src/verify_seed_n128.py` (baru, skrip verifikasi)
+- **Operator:** Mia Rosiana Santoso
+- **Tautan Sesi Chat:** Tidak ada. Sesi ini **tidak memakai percakapan LLM baru** — lihat penjelasan di bagian Alasan Khusus.
+- **Model LLM:** Tidak ada (verifikasi dijalankan operator tanpa konsultasi)
+
+### 1. TAHAP INISIASI (Meminta Kode Awal)
+
+**Prompt Kelompok:** Tidak berlaku. Tidak ada prompt yang dikirim ke LLM pada sesi ini, sehingga tidak ada prompt yang bisa dicantumkan verbatim.
+
+**Alasan Khusus:** Sesi ini lahir dari satu klaim Gemini di Sesi #8 yang tidak bisa dibuktikan dengan data yang ada. Pada Sesi #8, jawaban Gemini menyatakan bahwa enam sampel pertama dengan `fixed_seed=1234` "identik pixel-for-pixel dengan enam pertama batch N=128" karena `DDPMUNet` memakai `GroupNorm`. Klaim itu masuk ke log Sesi #8 dengan catatan tegas bahwa **kesamaan tersebut belum diverifikasi**, sebab membuktikannya butuh sampling N=128 (±53 menit) dan tensor hasil Sesi #6 tidak disimpan.
+
+Klaim yang menggantung seperti itu tidak boleh dibiarkan di laporan. Karena itu operator menulis skrip verifikasi terpisah, `src/verify_seed_n128.py`, yang menguji dua hal sekaligus:
+
+1. Apakah grid `ablation_schedule_grid.png` reproducible bit-exact bila sampling N=6 diulang dan grid dirender ulang.
+2. Apakah enam sampel pertama dengan N=6 benar-benar sama dengan enam sampel pertama dengan N=128 pada seed yang sama.
+
+Skrip ini **tidak** ditulis lewat percakapan LLM, dan itu dicatat terbuka di sini alih-alih dikarang seolah-olah ada sesi Gemini. Seluruh isinya disusun operator dari API yang sudah ada di repo (`_sample_linear_checkpoint`, `_sample_cosine_checkpoint`, `build_ablation_grid` di `src/figures_ablation.py`), tanpa library baru dan tanpa mengubah satu baris pun di `src/` yang sudah diverifikasi.
+
+**Output Model:** `src/verify_seed_n128.py`, 123 baris. Isi: bootstrap `PROJECT_ROOT`, muat konstanta dari `src/figures_ablation.py` (`FIXED_SEED`, `LINEAR_CKPT_DIR`, `OUTPUT_PATH`), sampling linear dengan `num_samples=6` lalu dengan `num_samples=128`, bandingkan enam sampel pertama (selisih float maksimum, rata-rata, jumlah piksel 8-bit yang berbeda), render ulang grid ke PNG sementara dan bandingkan `sha256` dengan berkas asli, lalu tulis ringkasan ke `report/verify_seed_n128.json`.
+
+**Hasil Uji:**
+
+```
+=== Verifikasi determinisme sampling (src/verify_seed_n128.py) ===
+Sampling N=6   : 74.41 s
+Sampling N=128 : 1345.56 s
+float_equal    : False
+max_abs_diff   : 0.9925422668457031
+mean_abs_diff  : 0.23754508793354034
+n_pixels_8bit_diff : 4662 / 4704
+Grid reproducible  : True (sha256 identik)
+```
+
+Exit code 0. Dua temuan: grid **reproducible bit-exact** (`sha256 e009d1b1…2ccec` sama, 0 piksel berbeda, 820×2160), tetapi enam sampel pertama dengan N=6 **tidak** identik dengan N=128 — 4.662 dari 4.704 piksel (99,1%) berbeda setelah kuantisasi 8-bit.
+
+### 2. TAHAP PENANGANAN EROR / DEBUGGING
+
+**Pesan Eror dari Notebook:** Tidak ada. Skrip berjalan pada percobaan pertama tanpa traceback; exit code 0.
+
+**Prompt Perbaikan ke LLM:** Tidak ada. Tidak ada kegagalan yang perlu dikonsultasikan, dan sesi ini memang tidak memakai LLM.
+
+**Analisis & Solusi Kelompok:** Penyebab perbedaan bukan noise awal. `torch.randn(128, 1, 28, 28)` dan `torch.randn(6, 1, 28, 28)` dengan seed sama menghasilkan enam blok pertama yang identik persis — sudah diperiksa langsung. Penyebabnya forward pass U-Net yang tidak bit-exact antar-ukuran batch: satu forward dengan batch 128 versus 6 pada input identik berselisih hingga 1,31e-06 (rata-rata 9,08e-08), pola khas perbedaan blocking kernel CPU. Selisih sekecil itu teramplifikasi oleh 1000 langkah reverse diffusion yang autoregresif sampai gambar akhirnya berbeda jauh.
+
+Konsekuensinya dicatat di §3.6 laporan: angka MMD/W1 Sesi #7 (dihitung pada batch besar) dan enam gambar di figur tidak boleh diperlakukan sebagai objek yang sama. Figur tetap sah sebagai ilustrasi kualitatif dengan seed tetap; yang tidak boleh diklaim adalah "gambar di figur ini adalah sampel yang sama dengan yang dinilai metrik". Klaim Gemini di Sesi #8 dengan demikian **dicabut**, bukan dibiarkan berdiri.
+
+---
+
 ## Hasil Akhir Training (Bukti Fungsionalitas)
 
 Training penuh dijalankan setelah kelima sesi selesai, memakai kode apa adanya dari log di atas — tanpa perubahan logika, hanya perbaikan import dan penyeragaman angka parameter.
@@ -1166,5 +1218,6 @@ Loss turun **74,4%** dari epoch 1 ke 25, lalu mendatar di ~0,043 — pola konver
 | 7 | 1 | 0 error kode (run pertama dihentikan manual: proyeksi 92 menit > batas 1 jam) | operator (epoch 3→2, header dinamis) |
 | 8 | 1 | 0 error kode (label kelas duplikat: 4 dari 6 kelas unik) | operator (hapus cabang `overflow_items`, wajib 1 gambar/kelas) |
 | 9 | 1 + 3 lanjutan | 2 (`TypeError: generate_with_fixed_noise() got an unexpected keyword argument 'cfg'`, `KeyError: 'cfg'`) | Gemini (koreksi signature + baca metadata checkpoint dari `logs/ablation/cosine_history.json`) |
+| 10 | tidak ada (tanpa sesi LLM) | 0 | operator (skrip verifikasi mandiri) |
 
 **Pelajaran utama:** LLM tidak bisa menebak isi file yang tidak diberikan. Dua dari empat error di proyek ini berakar pada satu hal yang sama — konteks kode tidak lengkap di prompt. Setelah signature verbatim ditempel, kode langsung nyambung. Kesimpulan operasional: **tempel signature, bukan ringkasan.**

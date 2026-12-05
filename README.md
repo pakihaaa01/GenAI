@@ -23,7 +23,7 @@ dengan model bahasa besar, bukan dengan menyalin blok kode dari tutorial.
 | 4 | Sampling dan grid progres antar-epoch (`sample.py`) | selesai, grid 25 epoch |
 | 5 | Evaluasi kuantitatif (`evaluate.py`): MMD dan Wasserstein-1 dengan lantai Real vs Real | selesai, MMD 0,038898 (5,4× floor) |
 | 6 | Ablasi noise schedule (`ablation.py`): linear vs cosine | selesai, 2 epoch per varian, artefak terisolasi di `checkpoints/ablation/` |
-| 7 | Figur dan kompilasi log serta laporan akhir | selesai, `figures.py`, `figures_ablation.py`, `LOG-INTERAKSI.md` terisi 9 sesi, laporan di `deliverable/` |
+| 7 | Figur dan kompilasi log serta laporan akhir | selesai, `figures.py`, `figures_ablation.py`, `LOG-INTERAKSI.md` terisi 10 sesi, laporan di `deliverable/` |
 | 8 | Verifikasi determinisme sampling (batch N=6 vs N=128) | selesai, grid reproducible bit-exact; batch besar tidak identik (selisih maksimum 0,99) |
 
 Seluruh modul di dalam `src/` dibangun lewat sesi percakapan dengan Gemini. Kronologi
@@ -73,7 +73,7 @@ Peran tersebut digabung sebagai berikut.
 | Anggota | Peran gabungan | Tanggung jawab |
 |---|---|---|
 | A | Prompt Engineer & LLM Navigator, Training Loop & Hyperparameter Tuning | Menyusun strategi prompt dan urutan pembangunan modul, memandu LLM untuk `model.py`, `diffusion.py`, dan `train.py`, menjalankan eksperimen hyperparameter, mencatat metrik |
-| B | Data Pipeline & Preprocessing, Lead Documentarian & Error Handler | Memverifikasi pipeline data (menjalankan `data.py` sampai `STATUS: LULUS`, memeriksa shape dan rentang batch), memandu LLM untuk `evaluate.py`, `ablation.py`, `figures.py`, `figures_ablation.py`, mengompilasi `LOG-INTERAKSI.md` sesi 1–9, menangkap error lalu merumuskan prompt perbaikan |
+| B | Data Pipeline & Preprocessing, Lead Documentarian & Error Handler | Memverifikasi pipeline data (menjalankan `data.py` sampai `STATUS: LULUS`, memeriksa shape dan rentang batch), memandu LLM untuk `evaluate.py`, `ablation.py`, `figures.py`, `figures_ablation.py`, mengompilasi `LOG-INTERAKSI.md` sesi 1–10, menangkap error lalu merumuskan prompt perbaikan |
 
 Catatan pembagian: judul peran *Data Pipeline* ada di anggota B, tetapi kode `src/data.py` dihasilkan pada sesi 1–2 dengan operator A. Yang dapat diverifikasi dari repo adalah operator tiap sesi dan penulis tiap commit (lihat `LAMPIRAN-COMMIT.md`), dan laporan mencatatnya apa adanya.
 
