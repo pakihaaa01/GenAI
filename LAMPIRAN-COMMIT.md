@@ -1,3 +1,4 @@
+dfdb0e5 | pakihaaa01 | 2026-12-05 | docs: laporan final - Sesi #10, Lampiran C bukti screenshot, PDF 113 halaman + tools/build_pdf.py
 b4d8d08 | Mia Rosiana Santoso | 2026-11-27 | docs(sesi 8): tautan pengganti cKH8zn52Mdc6 + ekspor sesi-8-ulang, kode tetap versi sesi asli
 b9618c9 | Mia Rosiana Santoso | 2026-11-27 | Revert "sesi 8 (ulang): figur real_vs_generated 4x10 - 20 asli terstratifikasi vs 20 sampel DDPM unconditional"
 bd87886 | Mia Rosiana Santoso | 2026-11-27 | sesi 8 (ulang): figur real_vs_generated 4x10 - 20 asli terstratifikasi vs 20 sampel DDPM unconditional

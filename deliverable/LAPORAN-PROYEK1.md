@@ -1642,6 +1642,8 @@ e9491e3 | pakihaaa01 | 2026-11-23 | chore: keluarkan data.py dari repo — akan 
 682f447 | pakihaaa01 | 2026-11-23 | Fase 0-1: fondasi repo + data pipeline terverifikasi (shape 128x1x28x28, rentang [-1,1], LULUS)
 ```
 
+> Commit dokumentasi yang memuat lampiran ini sendiri tidak dicantumkan, karena SHA-nya berubah setiap kali lampiran diperbarui.
+
 > **Catatan:** seluruh commit di atas tercatat atas nama anggota yang benar-benar mengerjakannya. Tidak ada commit dengan `--author=` palsu maupun `--allow-empty` untuk memanufaktur riwayat.
 
 ---
