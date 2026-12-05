@@ -1552,7 +1552,7 @@ Gemini.
 
 ## LAMPIRAN A — RIWAYAT COMMIT (BUKTI KOLABORASI)
 
-Hasil `git log --pretty=format:"%h | %an | %ad | %s" --date=short` pada commit terakhir `dfdb0e5` (total 43 commit; 23 oleh Mia Rosiana Santoso, 20 oleh pakihaaa01):
+Hasil `git log --pretty=format:"%h | %an | %ad | %s" --date=short` pada commit terakhir `dfdb0e5` (total 43 commit tercantum; 23 oleh Mia Rosiana Santoso, 20 oleh pakihaaa01):
 
 ```
 b4d8d08 | Mia Rosiana Santoso | 2026-11-27 | docs(sesi 8): tautan pengganti cKH8zn52Mdc6 + ekspor sesi-8-ulang, kode tetap versi sesi asli
