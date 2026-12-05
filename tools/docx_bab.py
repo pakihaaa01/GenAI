@@ -5,11 +5,14 @@ Setiap fungsi menerima objek Document dan menambahkan isi bab terkait.
 
 from __future__ import annotations
 
+import os
+
 from docx import Document
+from docx.shared import Pt
 
 from docx_layout import (
-    bab, blank, bullets, code_block, figure, formula, heading_block, numbered,
-    para, subbab, table, table_caption, title_line,
+    FONT, bab, blank, bullets, code_block, figure, formula, heading_block,
+    numbered, para, subbab, table, table_caption, title_line,
 )
 
 FIG = "report/figures/"
@@ -20,38 +23,67 @@ FIG = "report/figures/"
 # --------------------------------------------------------------------------
 
 def halaman_judul(doc: Document) -> None:
-    blank(doc, 3)
-    title_line(doc, "LAPORAN", size=14)
+    """Halaman judul, disusun mengikuti tata letak dokumen acuan UTS."""
+    from docx.enum.table import WD_TABLE_ALIGNMENT
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.shared import Cm
+
+    blank(doc, 1)
+    title_line(doc, "LAPORAN", size=14, space_before=7)
     title_line(doc, "TUGAS GENERATIVE AI", size=14)
     blank(doc, 1)
-    title_line(doc, "IMPLEMENTASI DENOISING DIFFUSION", size=14)
+    title_line(doc, "IMPLEMENTASI DENOISING DIFFUSION", size=14,
+               space_before=7)
     title_line(doc, "PROBABILISTIC MODEL (DDPM) MINI DARI NOL", size=14)
     title_line(doc, "PADA DATASET FASHION-MNIST", size=14)
-    blank(doc, 3)
+    blank(doc, 1)
 
+    logo = os.path.join("report", "figures", "logo-telkom.png")
+    if os.path.exists(logo):
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(7)
+        p.add_run().add_picture(logo, width=Cm(6.05))
+
+    blank(doc, 1)
     p = doc.add_paragraph()
-    from docx.enum.text import WD_ALIGN_PARAGRAPH
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = p.add_run("Anggota Kelompok :")
-    r.bold = True
+    r.font.name = FONT
+    r.font.size = Pt(12)
 
-    table(doc, ["Nama", "NIM"], [
-        ["Faqih Abdullah", "2311102048"],
-        ["Mia Rosiana Santoso", "2311102204"],
-    ], widths=[8.0, 5.0], size=11)
+    # tabel tanpa garis: nama dan NIM, bukan tabel bergaris dengan header
+    t = doc.add_table(rows=2, cols=2)
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    t.autofit = False
+    for row, (nama, nim) in zip(t.rows, [
+        ("Faqih Abdullah", "2311102048"),
+        ("Mia Rosiana Santoso", "2311102204"),
+    ]):
+        for cell, text in zip(row.cells, (nama, nim)):
+            cell.width = Cm(6.4 if text == nama else 3.2)
+            par = cell.paragraphs[0]
+            par.paragraph_format.line_spacing = 1.5
+            run = par.add_run(text)
+            run.font.name = FONT
+            run.font.size = Pt(12)
 
-    blank(doc, 3)
-    for line in (
+    blank(doc, 2)
+    for i, line in enumerate((
         "Program Studi Sarjana Teknik Informatika",
         "Direktorat Kampus Purwokerto",
         "Universitas Telkom",
         "Purwokerto",
         "2026",
-    ):
+    )):
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if i == 0:
+            p.paragraph_format.space_before = Pt(6)
         r = p.add_run(line)
         r.bold = True
+        r.font.name = FONT
+        r.font.size = Pt(12)
 
 
 # --------------------------------------------------------------------------

@@ -89,11 +89,12 @@ def blank(doc: Document, count: int = 1) -> None:
 
 
 def title_line(doc: Document, text: str, size: float = 14, bold: bool = True,
-               space_after: float = 0) -> None:
+               space_after: float = 0, space_before: float = 0) -> None:
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.line_spacing = 1.5
     p.paragraph_format.space_after = Pt(space_after)
+    p.paragraph_format.space_before = Pt(space_before)
     r = p.add_run(text)
     r.bold = bold
     r.font.size = Pt(size)
