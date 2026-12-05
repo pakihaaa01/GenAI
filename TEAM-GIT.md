@@ -62,11 +62,11 @@ rekanmu supaya kontribusinya nyata, bukan cuma ikut nama:
 | `src/diffusion.py` — kelas `DDPM` | kamu | ✅ selesai (sesi 3) |
 | `src/model.py` — U-Net | kamu | ✅ selesai (sesi 4) |
 | `src/train.py` + `src/sample.py` | kamu | ✅ selesai (sesi 5) |
-| **`src/evaluate.py` — FID / histogram piksel** | **rekanmu** | ⬜ belum, sesi 6 |
-| **`src/ablation.py` — banding schedule / base_ch** | **rekanmu** | ⬜ belum, sesi 7 |
-| **`report/figures/` — kurva loss + grid progres** | **rekanmu** | ⬜ belum, sesi 8 |
-| **Entri log sesi 6–8 di `LOG-INTERAKSI.md`** | **rekanmu** | ⬜ belum |
-| **`deliverable/LAPORAN-PROYEK1.md` — rakit final** | **kamu** | ⬜ belum, sesi 9 |
+| **`src/evaluate.py` — FID / histogram piksel** | **rekanmu** | ✅ selesai (sesi 6) |
+| **`src/ablation.py` — banding schedule / base_ch** | **rekanmu** | ✅ selesai (sesi 7) |
+| **`report/figures/` — kurva loss + grid progres** | **rekanmu** | ✅ selesai (sesi 8) |
+| **Entri log sesi 6–10 di `LOG-INTERAKSI.md`** | **rekanmu** | ✅ selesai |
+| **`deliverable/LAPORAN-PROYEK1.md` — rakit final** | **kamu** | ✅ selesai (sesi 9–10) |
 
 Tiga sesi terakhir (6–8) **wajib** dibuka rekanmu sendiri di Gemini dengan akunnya sendiri, lalu
 prompt + jawaban + error-nya dicatat sebagai entri baru di `LOG-INTERAKSI.md`. Kalau dia cuma
