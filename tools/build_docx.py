@@ -97,17 +97,19 @@ def bagian_log(doc) -> None:
     step_label(doc, "Link Sesi Chat:", size=11)
     bullets(doc, [f"{label}: {value}" for label, value in LOG_LINKS])
 
-    heading_block(doc, "KRONOLOGI PROMPT & RESPONS", size=12, space_before=14)
+    heading_block(doc, "KRONOLOGI SESI & TANGKAPAN LAYAR", size=12, space_before=14)
     para(doc,
-         "Bagian berikut memuat seluruh entri log apa adanya, satu entri untuk setiap "
-         "sesi. Setiap entri memuat target modul, operator, tautan percakapan, prompt "
-         "yang dikirim beserta alasan pemilihannya, keluaran model, pesan eror dari "
-         "notebook, prompt perbaikan, dan analisis kelompok. Isi bagian ini disalin "
-         "langsung dari berkas LOG-INTERAKSI.md di repositori tanpa diringkas.")
+         "Setiap sesi didokumentasikan dalam bentuk tangkapan layar percakapan beserta "
+         "deskripsinya. Prompt verbatim yang panjang tidak disalin ulang pada bagian ini "
+         "agar dokumen tetap terbaca; isi lengkap setiap prompt dan jawaban dapat dilihat "
+         "pada tangkapan layar di bawah dan pada tautan percakapan yang dicantumkan. "
+         "Isi bagian ini disalin langsung dari berkas LOG-INTERAKSI.md di repositori.")
 
     log_md = read("LOG-INTERAKSI.md")
-    # buang header berkas (sudah digantikan metadata di atas)
-    body = log_md.split("---\n", 1)[1] if "---\n" in log_md else log_md
+    # buang header berkas (judul, kutipan aturan, metadata) yang sudah digantikan
+    # LOG_META di atas; pertahankan tabel daftar sesi dan seluruh entri.
+    idx = log_md.find("| # | Tanggal")
+    body = log_md[idx:] if idx >= 0 else log_md
     render_markdown(doc, body, base_size=10.5, code_size=7.8)
 
     bagian_hasil(doc)
@@ -238,9 +240,13 @@ BUKTI_CAPTIONS = [
     ("04-src.png", "Direktori src/ berisi tiga belas berkas kode sumber."),
     ("05-log-top.png", "Bagian awal LOG-INTERAKSI.md dengan tabel daftar sesi."),
     ("06-laporan-top.png", "Bagian awal LAPORAN-PROYEK1.md di repositori."),
-    ("07-gemini-sesi1-3.png", "Percakapan Gemini untuk Sesi #1 sampai #3."),
-    ("08-gemini-sesi5.png", "Percakapan Gemini untuk Sesi #5 beserta penanganan eror."),
-    ("09-gemini-sesi9.png", "Percakapan Gemini untuk Sesi #9."),
+    ("14-gemini-sesi1-3.png", "Percakapan Gemini untuk Sesi #1 sampai #3."),
+    ("15-gemini-sesi4.png", "Percakapan Gemini untuk Sesi #4."),
+    ("16-gemini-sesi5.png", "Percakapan Gemini untuk Sesi #5 beserta penanganan eror."),
+    ("17-gemini-sesi6.png", "Percakapan Gemini untuk Sesi #6."),
+    ("18-gemini-sesi7.png", "Percakapan Gemini untuk Sesi #7."),
+    ("19-gemini-sesi8.png", "Percakapan Gemini untuk Sesi #8."),
+    ("20-gemini-sesi9.png", "Percakapan Gemini untuk Sesi #9."),
     ("10-figures-dir.png", "Direktori report/figures/ berisi figur hasil eksperimen."),
     ("11-colab-notebook.png", "Notebook Google Colab yang disertakan di repositori."),
     ("12-lampiran-commit.png", "Berkas LAMPIRAN-COMMIT.md di repositori."),

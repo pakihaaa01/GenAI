@@ -7,14 +7,18 @@ LAMPIRAN-COMMIT.md ke dalam laporan tanpa menulis ulang isinya.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Cm, Pt
 
 from docx_layout import (
-    _has_long_token, _rich, bullets, code_block, heading_block, label_line, para,
-    step_label, table,
+    _has_long_token, _rich, bullets, code_block, figure, heading_block, label_line,
+    para, step_label, table,
 )
+
+
+BASE_DIR = Path(__file__).resolve().parents[1]
 
 
 def _is_table_row(line: str) -> bool:
@@ -116,6 +120,19 @@ def render_markdown(doc, text: str, base_size: float = 11.0,
                 code_block(doc, "\n".join(buf), size=code_size)
             continue
 
+        # ---- gambar ----
+        m = re.match(r"^!\[(.*?)\]\((.*?)\)$", stripped)
+        if m:
+            caption, rel = m.group(1).strip(), m.group(2).strip()
+            path = rel if Path(rel).is_absolute() else str(BASE_DIR / rel)
+            num = ""
+            cm = re.match(r"^Gambar\s+([0-9]+[A-Za-z]*)\.?\s*(.*)$", caption)
+            if cm:
+                num, caption = f"Gambar {cm.group(1)}.", cm.group(2).strip()
+            figure(doc, path, num, caption, width_cm=13.5)
+            i += 1
+            continue
+
         # ---- tabel ----
         if _is_table_row(line):
             rows = []
@@ -205,7 +222,7 @@ def render_markdown(doc, text: str, base_size: float = 11.0,
         i += 1
         while i < n:
             nxt = lines[i].strip()
-            if (not nxt or nxt.startswith(("```", ">", "#", "|"))
+            if (not nxt or nxt.startswith(("```", ">", "#", "|", "!["))
                     or re.match(r"^[-*]\s+", nxt)
                     or re.match(r"^\d+[.)]\s+", nxt)
                     or re.match(r"^\*\*(.+?):\*\*", nxt)):

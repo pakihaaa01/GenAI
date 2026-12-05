@@ -28,8 +28,7 @@ dengan model bahasa besar, bukan dengan menyalin blok kode dari tutorial.
 
 Seluruh modul di dalam `src/` dibangun lewat sesi percakapan dengan Gemini. Kronologi
 lengkapnya, termasuk prompt yang dikirim, error yang benar-benar muncul di konsol, dan
-cara perbaikannya, tercatat di `LOG-INTERAKSI.md`. Rencana kerja per sesi ada di
-`RENCANA.md`, sedangkan aturan kolaborasi git ada di `TEAM-GIT.md`.
+cara perbaikannya, tercatat di `LOG-INTERAKSI.md` beserta tangkapan layar tiap sesi.
 
 ## Struktur repositori
 
@@ -59,9 +58,8 @@ MiniDDPM-FashionMNIST/
 ├── data/                 Fashion-MNIST terunduh, tidak diikutsertakan ke git
 ├── notebooks/            notebook eksperimen bebas
 ├── LOG-INTERAKSI.md      rekam jejak percakapan dengan LLM
-├── TEAM-GIT.md           aturan kolaborasi dan pembagian commit
-├── RENCANA.md            rencana kerja per sesi
-├── BRIEF-MIA.md          panduan kerja untuk anggota kedua
+├── LAMPIRAN-KODE.md      lampiran kode sumber untuk laporan
+├── LAMPIRAN-COMMIT.md    riwayat commit untuk lampiran laporan
 └── README.md
 ```
 
