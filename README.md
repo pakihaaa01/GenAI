@@ -1,8 +1,8 @@
-# Mini DDPM pada Fashion-MNIST: Proyek Vibe Coding Generative AI from Scratch
+# Mini DDPM pada Fashion-MNIST: Proyek Vibe Coding Generative AI
 
 Repositori ini memuat hasil Proyek 1 mata kuliah CAK4KBB3. Isinya sebuah implementasi
-*Denoising Diffusion Probabilistic Model* (DDPM) berskala kecil yang dibangun dari nol
-melalui metode *vibe coding*, yaitu penulisan kode secara bertahap lewat percakapan
+*Denoising Diffusion Probabilistic Model* (DDPM) berskala kecil yang dibangun secara
+mandiri melalui metode *vibe coding*, yaitu penulisan kode secara bertahap lewat percakapan
 dengan model bahasa besar, bukan dengan menyalin blok kode dari tutorial.
 
 | | |
@@ -65,7 +65,7 @@ MiniDDPM-FashionMNIST/
 
 ## Pembagian tugas
 
-Panduan proyek menyebut empat peran, sedangkan kelompok ini beranggotakan dua orang.
+Panduan proyek menyebut empat peran, sedangkan proyek ini dikerjakan oleh dua orang.
 Peran tersebut digabung sebagai berikut.
 
 | Anggota | Peran gabungan | Tanggung jawab |

@@ -46,10 +46,9 @@ def git(*args: str) -> str:
 # --------------------------------------------------------------------------
 
 LOG_META = [
-    ("Nama Kelompok", "Kelompok 2 (CAK4KBB3 — Generative AI)"),
     ("Anggota", "Faqih Abdullah (2311102048) dan Mia Rosiana Santoso (2311102204)"),
     ("Tanggal Sesi", "23/11/2026 – 26/11/2026"),
-    ("Target Modul", "Implementasi DDPM mini dari nol (pipeline data, proses difusi, "
+    ("Target Modul", "Implementasi DDPM mini (pipeline data, proses difusi, "
                      "U-Net, training loop, sampling, evaluasi kuantitatif, ablasi noise "
                      "schedule, figur laporan, dan verifikasi determinisme) pada dataset "
                      "Fashion-MNIST menggunakan PyTorch."),
@@ -266,7 +265,7 @@ def lampiran_c(doc) -> None:
          "dari kedua anggota, struktur kode sumber, log interaksi, percakapan LLM, "
          "luaran model, dan lampiran laporan. Seluruh tangkapan layar diambil dari "
          "halaman repositori https://github.com/pakihaaa01/GenAI dan dari akun Gemini "
-         "yang dipakai anggota kelompok.")
+         "yang dipakai penyusun.")
 
     n = 0
     for i, (fname, caption) in enumerate(BUKTI_CAPTIONS, 1):

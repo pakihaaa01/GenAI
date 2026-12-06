@@ -34,7 +34,7 @@ def halaman_judul(doc: Document) -> None:
     blank(doc, 1)
     title_line(doc, "IMPLEMENTASI DENOISING DIFFUSION", size=14,
                space_before=7)
-    title_line(doc, "PROBABILISTIC MODEL (DDPM) MINI DARI NOL", size=14)
+    title_line(doc, "PROBABILISTIC MODEL (DDPM) MINI", size=14)
     title_line(doc, "PADA DATASET FASHION-MNIST", size=14)
     blank(doc, 1)
 
@@ -48,7 +48,7 @@ def halaman_judul(doc: Document) -> None:
     blank(doc, 1)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = p.add_run("Anggota Kelompok :")
+    r = p.add_run("Anggota :")
     r.font.name = FONT
     r.font.size = Pt(12)
 
@@ -104,12 +104,12 @@ def bab_satu(doc: Document) -> None:
          "dengan merusak data secara bertahap memakai noise Gaussian lalu melatih "
          "jaringan untuk membalik proses tersebut.")
     para(doc,
-         "Pada proyek ini, DDPM dibangun dari nol menggunakan Python dan PyTorch "
+         "Pada proyek ini, DDPM dibangun secara mandiri menggunakan Python dan PyTorch "
          "pada dataset Fashion-MNIST. Dataset tersebut berisi 70.000 citra grayscale "
          "28 x 28 piksel dalam sepuluh kelas pakaian. Citra sekecil itu dipilih agar "
          "seluruh rangkaian eksperimen dapat diselesaikan pada CPU laptop tanpa GPU, "
          "sehingga keputusan arsitektur, nilai hyperparameter, dan hasil evaluasi "
-         "dapat diamati langsung oleh anggota kelompok, bukan diserahkan pada "
+         "dapat diamati langsung oleh penyusun, bukan diserahkan pada "
          "perangkat keras yang tidak dimiliki.")
     para(doc,
          "Seluruh kode, keputusan arsitektur, dan proses debugging dibangun dengan "
@@ -118,7 +118,7 @@ def bab_satu(doc: Document) -> None:
          "pihak lain. Dokumentasi resmi PyTorch hanya dipakai sebagai rujukan fungsi "
          "dasar. Setiap sesi percakapan dicatat pada LOG INTERAKSI LLM, termasuk "
          "prompt yang dikirim, alasan pemilihan prompt, keluaran model, pesan eror "
-         "yang muncul, dan analisis kelompok terhadap solusi yang diberikan.")
+         "yang muncul, dan analisis penyusun terhadap solusi yang diberikan.")
     para(doc,
          "Selain menghasilkan model yang dapat membangkitkan citra, proyek ini juga "
          "menguji dua hal yang sering diklaim tanpa bukti pada laporan serupa. "
@@ -129,7 +129,7 @@ def bab_satu(doc: Document) -> None:
 
     subbab(doc, "1. 2", "Rumusan Masalah")
     numbered(doc, [
-        "Bagaimana merancang DDPM mini dari nol, mencakup proses maju, proses balik, "
+        "Bagaimana merancang DDPM mini, mencakup proses maju, proses balik, "
         "arsitektur U-Net, training loop, dan sampling, tanpa memakai pustaka "
         "diffusion siap pakai?",
         "Bagaimana pengaruh pilihan noise schedule (linear dan cosine) terhadap nilai "
@@ -141,7 +141,7 @@ def bab_satu(doc: Document) -> None:
 
     subbab(doc, "1. 3", "Tujuan")
     numbered(doc, [
-        "Mengimplementasikan DDPM mini dari nol pada dataset Fashion-MNIST, mulai "
+        "Mengimplementasikan DDPM mini pada dataset Fashion-MNIST, mulai "
         "dari pipeline data, proses difusi, U-Net, pelatihan, sampai sampling.",
         "Membandingkan noise schedule linear dan cosine melalui eksperimen ablasi "
         "dengan seed dan konfigurasi yang sama.",
@@ -449,7 +449,7 @@ def bab_tiga(doc: Document) -> None:
          "Sesuai panduan tugas, seluruh kode, arsitektur, dan proses debugging "
          "dibangun dengan vibe coding, yaitu berkolaborasi aktif dengan LLM tanpa "
          "menyalin blok kode utuh dari sumber pihak ketiga. LLM berperan sebagai "
-         "penyusun draf kode dan penjelas konsep, sedangkan anggota kelompok berperan "
+         "penyusun draf kode dan penjelas konsep, sedangkan penyusun proyek berperan "
          "sebagai navigator yang menentukan arsitektur, menempelkan konteks kode yang "
          "relevan, menjalankan kode, membaca traceback, dan memutuskan apakah saran "
          "LLM diterima atau ditolak.")
@@ -459,7 +459,7 @@ def bab_tiga(doc: Document) -> None:
          "INTERAKSI LLM yang diisi langsung setelah sesi selesai, bukan direkonstruksi "
          "di akhir proyek. Setiap entri memuat prompt yang dikirim, alasan pemilihan "
          "prompt, keluaran model, pesan eror bila ada, prompt perbaikan, dan analisis "
-         "kelompok.")
+         "penyusun.")
     para(doc,
          "Pembagian peran mengikuti modul yang dikerjakan. Sesi 1 sampai 5 (pipeline "
          "data, proses difusi, U-Net, training loop, dan sampling) dikerjakan Faqih "
@@ -662,7 +662,7 @@ def bab_empat(doc: Document) -> None:
 
     subbab(doc, "4. 5", "Pembahasan dan Keterbatasan")
     para(doc,
-         "Tiga hal dapat diklaim dari hasil di atas. Pertama, pipeline DDPM dari nol "
+         "Tiga hal dapat diklaim dari hasil di atas. Pertama, pipeline DDPM "
          "berjalan dan dapat diulang: pelatihan 25 epoch selesai tanpa divergensi, "
          "loss turun 74,4 persen, dan sampling menghasilkan grid citra yang "
          "reproduksibel secara bit-exact pada seed dan jumlah sampel yang sama. Kedua, "
@@ -711,7 +711,7 @@ def bab_lima(doc: Document) -> None:
 
     subbab(doc, "5. 1", "Kesimpulan")
     numbered(doc, [
-        "DDPM mini berhasil diimplementasikan dari nol pada Fashion-MNIST tanpa "
+        "DDPM mini berhasil diimplementasikan pada Fashion-MNIST tanpa "
         "pustaka diffusion siap pakai. Model terdiri atas 793.953 parameter, dilatih "
         "25 epoch pada CPU, dan seluruh rangkaian dari pemuatan data sampai sampling "
         "dapat dijalankan ulang dari satu repositori.",

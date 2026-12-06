@@ -1,4 +1,4 @@
-# LOG INTERAKSI LLM — KELOMPOK 2 — MINI DDPM FASHION-MNIST
+# LOG INTERAKSI LLM — MINI DDPM FASHION-MNIST
 
 > **Aturan pengisian:** satu sesi dengan LLM = satu entri. Diisi langsung setelah sesi selesai.
 > Setiap entri wajib punya tautan sesi chat yang masih aktif.
@@ -8,13 +8,12 @@
 > beserta deskripsinya. Prompt verbatim yang panjang tidak disalin ulang ke sini; isinya
 > dapat dibaca langsung pada tangkapan layar dan pada tautan percakapan.
 
-**Nama Kelompok:** Kelompok 2 (CAK4KBB3 — Generative AI)
 
 **Anggota:**
 - Faqih Abdullah — Prompt Engineer & LLM Navigator + Training Loop & Hyperparameter Tuning
 - Mia Rosiana Santoso — Data Pipeline & Preprocessing + Lead Documentarian & Error Handler
 
-**Model:** Mini DDPM (Denoising Diffusion Probabilistic Model) — Fashion-MNIST 28×28, dibangun dari nol tanpa library diffusion siap pakai.
+**Model:** Mini DDPM (Denoising Diffusion Probabilistic Model) — Fashion-MNIST 28×28, dibangun secara mandiri tanpa library diffusion siap pakai.
 **Akun LLM yang dipakai:** Google Gemini
 
 **Daftar isi sesi:**
