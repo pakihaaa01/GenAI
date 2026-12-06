@@ -2,7 +2,7 @@
 
 Dipakai sebagai QA tata letak setelah dokumen dibangun.
 
-    python tools/scan_margins.py deliverable/LAPORAN-PROYEK1-UTS.pdf
+    python tools/scan_margins.py deliverable/LAPORAN-MIDTERN-UTS.pdf
 """
 
 from __future__ import annotations
@@ -46,4 +46,4 @@ def main(pdf: Path) -> None:
 
 if __name__ == "__main__":
     main(Path(sys.argv[1] if len(sys.argv) > 1
-              else "deliverable/LAPORAN-PROYEK1-UTS.pdf"))
+              else "deliverable/LAPORAN-MIDTERN-UTS.pdf"))

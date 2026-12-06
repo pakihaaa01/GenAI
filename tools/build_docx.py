@@ -1,4 +1,4 @@
-"""Bangun deliverable/LAPORAN-PROYEK1-UTS.docx dari bahan repositori.
+"""Bangun deliverable/LAPORAN-MIDTERN-UTS.docx dari bahan repositori.
 
 Struktur mengikuti LAPORAN-UTS-GENERATIVE-AI.docx: halaman judul, BAB I-V,
 bagian LOG INTERAKSI LLM, lalu Lampiran A (commit), B (kode), C (screenshot).
@@ -27,7 +27,7 @@ from docx_layout import (  # noqa: E402
 from docx_md import render_markdown  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "deliverable" / "LAPORAN-PROYEK1-UTS.docx"
+OUT = ROOT / "deliverable" / "LAPORAN-MIDTERN-UTS.docx"
 BUKTI = ROOT / "deliverable" / "bukti"
 FIG = ROOT / "report" / "figures"
 

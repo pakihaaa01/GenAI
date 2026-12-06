@@ -1,7 +1,7 @@
 """Konversi .docx menjadi .pdf memakai Microsoft Word (COM).
 
 Jalankan dari root proyek:
-    python tools/docx_to_pdf.py deliverable/LAPORAN-PROYEK1-UTS.docx
+    python tools/docx_to_pdf.py deliverable/LAPORAN-MIDTERN-UTS.docx
 """
 
 from __future__ import annotations
@@ -44,5 +44,5 @@ def convert(docx_path: Path) -> Path:
 
 if __name__ == "__main__":
     target = Path(sys.argv[1] if len(sys.argv) > 1
-                  else "deliverable/LAPORAN-PROYEK1-UTS.docx")
+                  else "deliverable/LAPORAN-MIDTERN-UTS.docx")
     convert(target)
